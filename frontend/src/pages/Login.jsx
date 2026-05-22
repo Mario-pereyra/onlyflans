@@ -1,0 +1,40 @@
+import { useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import { useAuth } from "../state/AuthContext.jsx";
+import { ErrorMessage } from "../components/Status.jsx";
+
+export default function Login() {
+  const { login } = useAuth();
+  const navigate = useNavigate();
+  const [form, setForm] = useState({ email: "", password: "" });
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
+
+  const submit = async (event) => {
+    event.preventDefault();
+    setError("");
+    setLoading(true);
+    try {
+      const user = await login(form);
+      navigate(user.role === "CREATOR" ? "/creator/dashboard" : "/follower/dashboard");
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <section className="auth-card card">
+      <h1>Iniciar sesión</h1>
+      <ErrorMessage message={error} />
+      <form onSubmit={submit} className="form-grid">
+        <label>Email<input type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} required /></label>
+        <label>Contraseña<input type="password" value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} required /></label>
+        <button className="button" disabled={loading}>{loading ? "Entrando..." : "Entrar"}</button>
+      </form>
+      <p className="muted">Demo: ana.creator@example.com o carla.follower@example.com / Password123!</p>
+      <p>¿No tienes cuenta? <Link to="/register">Regístrate</Link></p>
+    </section>
+  );
+}
